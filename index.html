@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Intake Clerk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="main-menu" class="screen">
+        <h1>THE INTAKE CLERK</h1>
+        <p>Year: 2026 | Sector 4</p>
+        <button onclick="showScreen('mode-screen')">PLAY</button>
+    </div>
+
+    <div id="mode-screen" class="screen hidden">
+        <h2>SELECT MODE</h2>
+        <button onclick="startLoading('standard')">Shift: Standard</button>
+        <br><br>
+        <button onclick="startLoading('rush')">Shift: Rush Mode</button>
+        <br><br>
+        <button onclick="startLoading('midnight')" style="background: #371122; border-color: #551122;">Shift: Midnight</button>
+        <br><br>
+        <button onclick="showScreen('main-menu')">Back</button>
+    </div>
+
+    <div id="loading-screen" class="screen hidden">
+        <h2 class="glitch-text">CONNECTING...</h2>
+        <p id="loading-text">Loading assets...</p>
+    </div>
+
+    <div id="game-over-screen" class="screen hidden">
+        <h1 id="go-title" style="color: #ff3333;">SECURITY BREACH</h1>
+        <p id="go-desc">You permitted an anomaly to enter the facility.</p>
+        <p id="go-reason" style="color: #ffaaaa; font-style: italic;"></p>
+        <br>
+        <button onclick="startLoading()">Try Again</button>
+        <button onclick="showScreen('main-menu')">Main Menu</button>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div id="room-lights"></div>
+        
+        <div id="hud">
+            <button class="small-btn" onclick="document.getElementById('quit-overlay').classList.remove('hidden')">ABORT</button>
+            <div class="hud-center">
+                <span id="system-status">System Online</span>
+                <span id="timer-display" class="hidden" style="color: #facc15; font-size: 14px; margin-top: 2px;"></span>
+                <div class="stat-row">
+                    <span>SANITY:</span>
+                    <div class="bar-bg"><div id="sanity-fill"></div></div>
+                </div>
+            </div>
+            <span style="color: #f55; align-self: center;">STRIKES: <span id="strike-count">0</span>/5</span>
+        </div>
+
+        <div id="dialogue-container"></div>
+
+        <div id="window-frame">
+            <div id="outside-world">
+                <div id="dark-figure" class="hidden">
+                    <div class="css-figure-head"></div>
+                    <div class="css-figure-body"></div>
+                </div>
+            </div>
+            <div id="steel-shutter"></div>
+        </div>
+
+        <div id="desk">
+            <div class="desk-controls">
+                <button id="red-button" onclick="triggerLockdown()" disabled>PURGE</button>
+                <button id="permit-button" onclick="permitVisitor()" disabled>PERMIT</button>
+            </div>
+            
+            <div id="desk-items">
+                <div id="notebook" class="desk-item" onclick="toggleOverlay('notebook-overlay')">
+                    <div class="css-notebook"></div><small>Memo</small>
+                </div>
+                
+                <div id="tiny-id" class="desk-item doc-wrapper doc-away hidden" onclick="toggleOverlay('id-overlay')">
+                    <div class="css-tiny-id"></div><small>ID</small>
+                </div>
+                <div id="tiny-req" class="desk-item doc-wrapper doc-away hidden" onclick="toggleOverlay('req-overlay')">
+                    <div class="css-tiny-req"></div><small>Req</small>
+                </div>
+
+                <div id="arrow-shard" class="desk-item doc-wrapper doc-away hidden" onclick="toggleOverlay('shard-overlay')">
+                    <div class="css-shard"></div><small>Shard</small>
+                </div>
+
+                <div id="white-paper" class="desk-item doc-wrapper doc-away hidden" onclick="toggleOverlay('clown-overlay')">
+                    <div class="css-white-paper"></div><small>Paper</small>
+                </div>
+                
+                <div id="record-book" class="desk-item" onclick="toggleOverlay('record-overlay')">
+                    <div class="css-record"></div><small>DB</small>
+                </div>
+
+                <div id="coffee" class="desk-item" onclick="drinkCoffee()">
+                    <div class="css-coffee"></div><small>Sane</small>
+                </div>
+            </div>
+        </div>
+
+        <div id="quit-overlay" class="overlay hidden" style="z-index: 300;">
+            <div class="overlay-header">
+                <span>Confirm Abort</span>
+            </div>
+            <div class="overlay-content" style="text-align: center;">
+                <p>Abandon current shift and return to menu?</p>
+                <br>
+                <button onclick="abortMatch()" style="background: #7f1d1d; border-color: #450a0a;">YES</button>
+                <button onclick="document.getElementById('quit-overlay').classList.add('hidden')">NO</button>
+            </div>
+        </div>
+
+        <div id="notebook-overlay" class="overlay hidden">
+            <div class="overlay-header">
+                <span>Inspector's Memo</span>
+                <span class="close-btn" onclick="toggleOverlay('notebook-overlay')">✖</span>
+            </div>
+            <div class="overlay-content">
+                <p>Verify all data. Click to mark:</p>
+                <div class="check-item" onclick="cycleCheck(this, 'name')"><span class="box">[ ]</span> Name Spelling</div>
+                <div class="check-item" onclick="cycleCheck(this, 'id')"><span class="box">[ ]</span> Floor ID Number</div>
+                <div class="check-item" onclick="cycleCheck(this, 'room')"><span class="box">[ ]</span> Room Number</div>
+                <div class="check-item" onclick="cycleCheck(this, 'country')"><span class="box">[ ]</span> Country Match</div>
+                <div class="check-item" onclick="cycleCheck(this, 'date')"><span class="box">[ ]</span> Not Expired</div>
+                <div class="check-item" onclick="cycleCheck(this, 'req')"><span class="box">[ ]</span> Provided Request</div>
+            </div>
+        </div>
+
+        <div id="record-overlay" class="overlay hidden">
+            <div class="overlay-header">
+                <span>Official Resident DB</span>
+                <span class="close-btn" onclick="toggleOverlay('record-overlay')">✖</span>
+            </div>
+            <div class="overlay-content" id="record-list"></div>
+        </div>
+
+        <div id="id-overlay" class="overlay hidden">
+            <div class="overlay-header">
+                <span>ID Card View</span>
+                <span class="close-btn" onclick="toggleOverlay('id-overlay')">✖</span>
+            </div>
+            <div class="overlay-content" id="id-details"></div>
+        </div>
+
+        <div id="req-overlay" class="overlay hidden">
+            <div class="overlay-header">
+                <span>Entry Request</span>
+                <span class="close-btn" onclick="toggleOverlay('req-overlay')">✖</span>
+            </div>
+            <div class="overlay-content" id="req-details"></div>
+        </div>
+
+        <div id="shard-overlay" class="overlay hidden" style="z-index: 310;">
+            <div class="overlay-header">
+                <span>Stand Arrow Shard</span>
+                <span class="close-btn" onclick="closeShardOverlay()">✖</span>
+            </div>
+            <div class="overlay-content" style="text-align: center;">
+                <p><strong>Stand Arrow Shard</strong></p>
+                <p style="font-size: 13px; color: #444; margin-top: 8px;">A broken shard from the tip of an arrow, must've worth something.</p>
+                <br>
+                <button onclick="closeShardOverlay()" style="background: #4b5563; border-color: #374151; padding: 6px 16px;">Close</button>
+            </div>
+        </div>
+
+        <div id="clown-overlay" class="overlay hidden" style="z-index: 320;">
+            <div class="overlay-header">
+                <span>Question</span>
+            </div>
+            <div class="overlay-content" style="text-align: center;">
+                <p>how many number am i holding?</p>
+                <h1 style="font-size: 48px; margin: 10px 0;">4</h1>
+                <input type="number" id="clown-answer" style="width: 50%; padding: 5px; text-align: center; color: #000;">
+                <br><br>
+                <button onclick="submitClownAnswer()" style="padding: 6px 16px;">Confirm</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
